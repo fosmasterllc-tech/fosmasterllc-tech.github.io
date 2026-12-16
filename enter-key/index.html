@@ -50,6 +50,9 @@ h1, h2, h3 { font-family: var(--font-display); line-height: 1.2; margin: 0; text
 h1 { font-size: 1.9rem; }
 h2 { font-size: 1.6rem; }
 h3 { font-size: 1.25rem; }
+/* Each screen has one h1 for screen readers; these keep the old sizes. */
+.h2 { font-size: 1.6rem; }
+.h3 { font-size: 1.25rem; }
 p { margin: 0; }
 h1:focus, h2:focus, h3:focus { outline: none; }
 .muted { color: var(--muted); }
@@ -70,6 +73,8 @@ button:focus-visible, .btn:focus-visible, .mission-row:focus-visible {
   outline: 4px solid var(--fg); outline-offset: 3px;
 }
 button:disabled { opacity: 1; border-color: var(--line); color: var(--muted); cursor: default; }
+/* A waiting primary button turns into an outline, so its words stay readable (muted on cyan was not). */
+button.primary:disabled { background: transparent; }
 .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 @media (max-width: 360px) { .row { grid-template-columns: 1fr; } }
 
@@ -175,7 +180,7 @@ a.call:focus-visible, .credit a:focus-visible { outline: 4px solid var(--fg); ou
 </style>
 </head>
 <body>
-<div class="wrap">
+<main class="wrap">
   <div id="live" class="sr-only" aria-live="polite" role="status"></div>
 
   <!-- WELCOME (first visit) -->
@@ -195,7 +200,7 @@ a.call:focus-visible, .credit a:focus-visible { outline: 4px solid var(--fg); ou
   </section>
 
   <!-- HOME -->
-  <main id="home">
+  <section id="home">
     <div class="wrap">
       <header>
         <p class="eyebrow">Your AI missions</p>
@@ -209,7 +214,7 @@ a.call:focus-visible, .credit a:focus-visible { outline: 4px solid var(--fg); ou
       </section>
 
       <section aria-labelledby="week-h" class="card">
-        <h3 id="week-h">This week</h3>
+        <h2 id="week-h" class="h3">This week</h2>
         <div class="week" id="week"></div>
       </section>
 
@@ -238,14 +243,14 @@ a.call:focus-visible, .credit a:focus-visible { outline: 4px solid var(--fg); ou
         <p class="muted small">Where's the Enter Key? is a course by FOS Master LLC. Your name and points stay on this phone.</p>
       </footer>
     </div>
-  </main>
+  </section>
 
   <!-- LEVEL -->
   <section id="level" hidden>
     <div class="wrap">
       <button class="back" type="button" data-go="home">&larr; Back to my levels</button>
       <p class="eyebrow" id="level-eyebrow">Level 1</p>
-      <h2 id="level-title" tabindex="-1">Mic Check</h2>
+      <h1 id="level-title" class="h2" tabindex="-1">Mic Check</h1>
       <p class="muted" id="level-intro">Get comfortable talking to Claude. Finish with 10 real questions answered.</p>
       <div class="meter" role="progressbar" aria-label="Level 1 progress" aria-valuemin="0" id="lvl-meter"><i id="lvl-bar"></i></div>
       <ol class="missions" id="missions"></ol>
@@ -257,7 +262,7 @@ a.call:focus-visible, .credit a:focus-visible { outline: 4px solid var(--fg); ou
     <div class="wrap">
       <button class="back" type="button" data-go="level">&larr; All missions</button>
       <p class="eyebrow" id="m-eyebrow">Mission 1 of 9</p>
-      <h2 id="m-title" tabindex="-1">Mic check</h2>
+      <h1 id="m-title" class="h2" tabindex="-1">Mic check</h1>
       <p id="m-why"></p>
       <span class="badge" id="m-badge" hidden>Business skill</span>
 
@@ -268,19 +273,19 @@ a.call:focus-visible, .credit a:focus-visible { outline: 4px solid var(--fg); ou
       </div>
 
       <div class="card" id="m-do-box" hidden>
-        <h3>Do it on your phone</h3>
+        <h2 class="h3">Do it on your phone</h2>
         <ol class="steps" id="m-do"></ol>
       </div>
 
       <div class="card" id="m-pics-box" hidden>
         <div id="g-study" class="guide-set">
-          <h3 id="g-study-h">The 8 pictures</h3>
+          <h2 class="h3" id="g-study-h">The 8 pictures</h2>
           <ul class="pics" id="g-list"></ul>
           <button class="primary" type="button" id="g-start">Play the picture game</button>
         </div>
         <div id="g-play" class="guide-set" hidden>
           <p class="eyebrow" id="g-count">Picture 1 of 8</p>
-          <h3 id="g-q" tabindex="-1">Which picture means Back?</h3>
+          <h2 class="h3" id="g-q" tabindex="-1">Which picture means Back?</h2>
           <button type="button" id="g-say">Read the question to me</button>
           <div class="opts" id="g-opts"></div>
           <p class="fb" id="g-fb"></p>
@@ -312,7 +317,7 @@ a.call:focus-visible, .credit a:focus-visible { outline: 4px solid var(--fg); ou
       </div>
 
       <div class="card" id="m-counter-box" hidden>
-        <h3 id="c-h">Count your questions</h3>
+        <h2 class="h3" id="c-h">Count your questions</h2>
         <p class="muted" id="c-p">Ask Claude real questions from your own life. Tap plus after each one.</p>
         <div class="counter">
           <button type="button" id="c-minus" aria-label="Take one away">&minus;</button>
@@ -335,11 +340,11 @@ a.call:focus-visible, .credit a:focus-visible { outline: 4px solid var(--fg); ou
     <div class="wrap">
       <button class="back" type="button" id="guide-back">&larr; Back</button>
       <p class="eyebrow">Button picture guide</p>
-      <h2 id="guide-title" tabindex="-1">What the pictures on buttons mean</h2>
+      <h1 id="guide-title" class="h2" tabindex="-1">What the pictures on buttons mean</h1>
       <p class="muted">Google's own apps use these pictures. Other apps, and some phones, draw their own versions, usually with the same idea: a gear, a trash can, a magnifying glass.</p>
       <div id="guide-sets" class="guide-set"></div>
       <section class="card" aria-labelledby="tricks-h">
-        <h3 id="tricks-h">Make any button tell you its name</h3>
+        <h2 class="h3" id="tricks-h">Make any button tell you its name</h2>
         <ol class="steps">
           <li><strong>Press and hold the picture</strong> for a second. In many apps, its name pops up. If a menu opens instead, tap Back.</li>
           <li><strong>On a laptop,</strong> rest the mouse pointer on the picture for a second.</li>
@@ -352,7 +357,7 @@ a.call:focus-visible, .credit a:focus-visible { outline: 4px solid var(--fg); ou
       <p class="muted small credit">Button pictures: Material Symbols by Google, used under the <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache License 2.0</a>.</p>
     </div>
   </section>
-</div>
+</main>
 
 <script>
 (function () {
@@ -1003,7 +1008,7 @@ a.call:focus-visible, .credit a:focus-visible { outline: 4px solid var(--fg); ou
     var box = $("guide-sets"); box.textContent = "";
     PIC_SETS.forEach(function (k) {
       var set = PICS[k];
-      var h = document.createElement("h3"); h.textContent = set.name;
+      var h = document.createElement("h2"); h.className = "h3"; h.textContent = set.name;
       var ul = document.createElement("ul"); ul.className = "pics";
       set.items.forEach(function (it) { ul.appendChild(picRow(it)); });
       box.appendChild(h); box.appendChild(ul);
