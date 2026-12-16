@@ -31,6 +31,7 @@ img { max-width: 100%; }
   --accent: #00FFFF;
   --on-accent: #050507;
   --good: #7CFFB2;
+  --bad: #FFB3B3;
   --font-display: "Lexend", "Atkinson Hyperlegible", system-ui, sans-serif;
   --font-body: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   color-scheme: dark;
@@ -49,8 +50,11 @@ h1, h2, h3 { font-family: var(--font-display); line-height: 1.2; margin: 0; text
 h1 { font-size: 1.9rem; }
 h2 { font-size: 1.6rem; }
 h3 { font-size: 1.25rem; }
+/* Each screen has one h1 for screen readers; these keep the old sizes. */
+.h2 { font-size: 1.6rem; }
+.h3 { font-size: 1.25rem; }
 p { margin: 0; }
-h1:focus, h2:focus { outline: none; }
+h1:focus, h2:focus, h3:focus { outline: none; }
 .muted { color: var(--muted); }
 .eyebrow { font-size: 0.95rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); font-weight: 700; }
 
@@ -69,6 +73,8 @@ button:focus-visible, .btn:focus-visible, .mission-row:focus-visible {
   outline: 4px solid var(--fg); outline-offset: 3px;
 }
 button:disabled { opacity: 1; border-color: var(--line); color: var(--muted); cursor: default; }
+/* A waiting primary button turns into an outline, so its words stay readable (muted on cyan was not). */
+button.primary:disabled { background: transparent; }
 .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 @media (max-width: 360px) { .row { grid-template-columns: 1fr; } }
 
@@ -128,6 +134,32 @@ button:disabled { opacity: 1; border-color: var(--line); color: var(--muted); cu
 footer { display: flex; flex-direction: column; gap: 10px; padding-top: 12px; border-top: 1px solid var(--line); }
 footer button { border-color: var(--line); min-height: 52px; font-weight: 400; color: var(--muted); }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* Steps you do on the phone */
+.steps { margin: 0; padding-left: 1.7em; display: flex; flex-direction: column; gap: 12px; }
+.steps li { padding-left: 4px; }
+.steps li::marker { font-family: var(--font-display); font-weight: 700; color: var(--accent); }
+
+/* Button pictures: a list to study, a game, and the guide */
+.pics { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.pic-row { display: grid; grid-template-columns: 64px 1fr; gap: 14px; align-items: center; padding: 10px 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface-2); }
+.pic-ico { width: 64px; height: 64px; display: grid; place-items: center; border-radius: 12px; background: var(--bg); border: 1px solid var(--line); color: var(--fg); }
+.pic-ico svg, .opt svg { display: block; }
+.pic-row .name { display: block; font-weight: 700; font-size: 1.25rem; }
+.pic-row .does { display: block; }
+.pic-row .looks { display: block; font-size: 1rem; color: var(--muted); }
+.opts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.opt { min-height: 104px; flex-direction: column; gap: 4px; border-color: var(--line); background: var(--bg); }
+.opt .opt-tag { font-size: 1rem; }
+.opt.is-right, .opt.is-right:disabled { border: 4px solid var(--good); color: var(--fg); }
+.opt.is-right .opt-tag { color: var(--good); }
+.opt.is-wrong { border: 3px dashed var(--bad); color: var(--muted); }
+.opt.is-wrong .opt-tag { color: var(--bad); }
+.fb { font-weight: 700; }
+.fb.good { color: var(--good); }
+.fb.bad { color: var(--bad); }
+.guide-set { display: flex; flex-direction: column; gap: 10px; }
+
 /* Welcome form and Hey Professor */
 label { display: block; font-weight: 700; }
 input[type="text"] {
@@ -136,18 +168,19 @@ input[type="text"] {
   background: var(--surface-2); color: var(--fg);
 }
 input[type="text"]:focus-visible { outline: 4px solid var(--fg); outline-offset: 3px; border-color: var(--accent); }
-input[aria-invalid="true"] { border-color: #FFB3B3; }
-.err { color: #FFB3B3; font-weight: 700; }
+input[aria-invalid="true"] { border-color: var(--bad); }
+.err { color: var(--bad); font-weight: 700; }
 .help-box { display: flex; flex-direction: column; gap: 8px; }
 .btn.help { border-color: var(--good); }
 .small { font-size: 1rem; }
-a.call { color: var(--accent); font-size: 1.05rem; text-underline-offset: 4px; align-self: flex-start; min-height: 44px; display: inline-flex; align-items: center; }
-a.call:focus-visible { outline: 4px solid var(--fg); outline-offset: 3px; }
+a.call, .credit a { color: var(--accent); text-underline-offset: 4px; }
+a.call { font-size: 1.05rem; align-self: flex-start; min-height: 44px; display: inline-flex; align-items: center; }
+a.call:focus-visible, .credit a:focus-visible { outline: 4px solid var(--fg); outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) { .meter i { transition: none; } }
 </style>
 </head>
 <body>
-<div class="wrap">
+<main class="wrap">
   <div id="live" class="sr-only" aria-live="polite" role="status"></div>
 
   <!-- WELCOME (first visit) -->
@@ -167,7 +200,7 @@ a.call:focus-visible { outline: 4px solid var(--fg); outline-offset: 3px; }
   </section>
 
   <!-- HOME -->
-  <main id="home">
+  <section id="home">
     <div class="wrap">
       <header>
         <p class="eyebrow">Your AI missions</p>
@@ -181,11 +214,12 @@ a.call:focus-visible { outline: 4px solid var(--fg); outline-offset: 3px; }
       </section>
 
       <section aria-labelledby="week-h" class="card">
-        <h3 id="week-h">This week</h3>
+        <h2 id="week-h" class="h3">This week</h2>
         <div class="week" id="week"></div>
       </section>
 
       <button class="primary" id="go-next" type="button">Start next mission</button>
+      <button type="button" id="go-guide">Button picture guide</button>
 
       <div class="help-box">
         <a class="btn help" id="h-help" href="sms:+17075962264">Hey Professor, I have a question</a>
@@ -209,15 +243,15 @@ a.call:focus-visible { outline: 4px solid var(--fg); outline-offset: 3px; }
         <p class="muted small">Where's the Enter Key? is a course by FOS Master LLC. Your name and points stay on this phone.</p>
       </footer>
     </div>
-  </main>
+  </section>
 
-  <!-- LEVEL 1 -->
+  <!-- LEVEL -->
   <section id="level" hidden>
     <div class="wrap">
       <button class="back" type="button" data-go="home">&larr; Back to my levels</button>
-      <p class="eyebrow">Level 1</p>
-      <h2 id="level-title" tabindex="-1">Mic Check</h2>
-      <p class="muted">Get comfortable talking to Claude. Finish with 10 real questions answered.</p>
+      <p class="eyebrow" id="level-eyebrow">Level 1</p>
+      <h1 id="level-title" class="h2" tabindex="-1">Mic Check</h1>
+      <p class="muted" id="level-intro">Get comfortable talking to Claude. Finish with 10 real questions answered.</p>
       <div class="meter" role="progressbar" aria-label="Level 1 progress" aria-valuemin="0" id="lvl-meter"><i id="lvl-bar"></i></div>
       <ol class="missions" id="missions"></ol>
     </div>
@@ -228,7 +262,7 @@ a.call:focus-visible { outline: 4px solid var(--fg); outline-offset: 3px; }
     <div class="wrap">
       <button class="back" type="button" data-go="level">&larr; All missions</button>
       <p class="eyebrow" id="m-eyebrow">Mission 1 of 9</p>
-      <h2 id="m-title" tabindex="-1">Mic check</h2>
+      <h1 id="m-title" class="h2" tabindex="-1">Mic check</h1>
       <p id="m-why"></p>
       <span class="badge" id="m-badge" hidden>Business skill</span>
 
@@ -236,6 +270,32 @@ a.call:focus-visible { outline: 4px solid var(--fg); outline-offset: 3px; }
         <p><strong>Remember?</strong> <span id="m-recall-q"></span></p>
         <button type="button" id="m-recall-btn" aria-expanded="false" aria-controls="m-recall-a">Show the answer</button>
         <p id="m-recall-a" hidden></p>
+      </div>
+
+      <div class="card" id="m-do-box" hidden>
+        <h2 class="h3">Do it on your phone</h2>
+        <ol class="steps" id="m-do"></ol>
+      </div>
+
+      <div class="card" id="m-pics-box" hidden>
+        <div id="g-study" class="guide-set">
+          <h2 class="h3" id="g-study-h">The 8 pictures</h2>
+          <ul class="pics" id="g-list"></ul>
+          <button class="primary" type="button" id="g-start">Play the picture game</button>
+        </div>
+        <div id="g-play" class="guide-set" hidden>
+          <p class="eyebrow" id="g-count">Picture 1 of 8</p>
+          <h2 class="h3" id="g-q" tabindex="-1">Which picture means Back?</h2>
+          <button type="button" id="g-say">Read the question to me</button>
+          <div class="opts" id="g-opts"></div>
+          <p class="fb" id="g-fb"></p>
+          <button class="primary" type="button" id="g-next" hidden>Next picture</button>
+        </div>
+        <div id="g-end" class="guide-set" hidden>
+          <p class="cheer" id="g-score"></p>
+          <button type="button" id="g-again">Play again</button>
+        </div>
+        <button type="button" id="g-guide">See all the pictures</button>
       </div>
 
       <div class="card">
@@ -257,12 +317,12 @@ a.call:focus-visible { outline: 4px solid var(--fg); outline-offset: 3px; }
       </div>
 
       <div class="card" id="m-counter-box" hidden>
-        <h3>Count your questions</h3>
-        <p class="muted">Ask Claude real questions from your own life. Tap plus after each one.</p>
+        <h2 class="h3" id="c-h">Count your questions</h2>
+        <p class="muted" id="c-p">Ask Claude real questions from your own life. Tap plus after each one.</p>
         <div class="counter">
           <button type="button" id="c-minus" aria-label="Take one away">&minus;</button>
           <output id="c-out" aria-live="polite">0</output>
-          <button type="button" id="c-plus" aria-label="Add one question">+</button>
+          <button type="button" id="c-plus" aria-label="Add one">+</button>
         </div>
         <p class="muted" id="c-left"></p>
       </div>
@@ -274,23 +334,49 @@ a.call:focus-visible { outline: 4px solid var(--fg); outline-offset: 3px; }
       </div>
     </div>
   </section>
-</div>
+
+  <!-- BUTTON PICTURE GUIDE (open any time) -->
+  <section id="guide" hidden>
+    <div class="wrap">
+      <button class="back" type="button" id="guide-back">&larr; Back</button>
+      <p class="eyebrow">Button picture guide</p>
+      <h1 id="guide-title" class="h2" tabindex="-1">What the pictures on buttons mean</h1>
+      <p class="muted">Google's own apps use these pictures. Other apps, and some phones, draw their own versions, usually with the same idea: a gear, a trash can, a magnifying glass.</p>
+      <div id="guide-sets" class="guide-set"></div>
+      <section class="card" aria-labelledby="tricks-h">
+        <h2 class="h3" id="tricks-h">Make any button tell you its name</h2>
+        <ol class="steps">
+          <li><strong>Press and hold the picture</strong> for a second. In many apps, its name pops up. If a menu opens instead, tap Back.</li>
+          <li><strong>On a laptop,</strong> rest the mouse pointer on the picture for a second.</li>
+          <li><strong>Tap the three dots</strong> (More options). That menu uses words, not pictures.</li>
+          <li><strong>Search instead of hunting.</strong> Settings has a search box at the very top.</li>
+          <li><strong>Voice Access</strong> is a free app from Google. Say "Show labels" to see names next to the buttons, or "Show numbers" and then say a number. Look for it in Settings, under Accessibility, or get it from the Play Store.</li>
+          <li><strong>Lost for 2 minutes?</strong> Stop hunting. Take a screenshot and ask Claude, or tap Hey Professor.</li>
+        </ol>
+      </section>
+      <p class="muted small credit">Button pictures: Material Symbols by Google, used under the <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache License 2.0</a>.</p>
+    </div>
+  </section>
+</main>
 
 <script>
 (function () {
   "use strict";
 
-  /* ===== CONTENT: edit the Professor's contact, levels, review questions and missions here ===== */
+  /* ===== CONTENT: edit the Professor's contact, levels, review questions, missions and button pictures here ===== */
   var PROFESSOR = {
     name: "Jerry",             /* shown to the learner */
     phone: "+17075962264",     /* help texts and calls go here */
     display: "(707) 596-2264"  /* shown as text */
   };
 
+  /* intro is shown at the top of a level's mission list. A level is playable once MISSIONS has missions for it. */
   var LEVELS = [
-    { n: 1,  name: "Mic Check",      goal: "Phone and free AI apps. 10 real questions answered." },
-    { n: 2,  name: "Ask Like a Pro", goal: "Asking well. Make your own cheat sheet." },
-    { n: 3,  name: "Word Wizard",    goal: "Writing. 3 real messages sent." },
+    { n: 1,  name: "Mic Check",      goal: "Phone and free AI apps. 10 real questions answered.",
+      intro: "Get comfortable talking to Claude. Finish with 10 real questions answered." },
+    { n: 2,  name: "Phone Boss",     goal: "Button pictures, screenshots, copy and paste, Settings, email. 10 buttons found.",
+      intro: "Learn the pictures on buttons and the phone moves you will use every day. Finish by finding 10 buttons on your own." },
+    { n: 3,  name: "Ask Like a Pro", goal: "Asking well and writing. Your own cheat sheet and 3 real messages sent." },
     { n: 4,  name: "Town Scout",     goal: "Research. 20 Petaluma shops and their headaches." },
     { n: 5,  name: "Shop Talk",      goal: "Talk to 5 shop owners." },
     { n: 6,  name: "The Offer",      goal: "Pick one problem. A one-sentence offer and a price." },
@@ -302,74 +388,212 @@ a.call:focus-visible { outline: 4px solid var(--fg); outline-offset: 3px; }
     { n: 12, name: "Steady Work",    goal: "A monthly routine. Customers 2 and 3." }
   ];
 
+  /* Review questions. A mission's recall: N shows RECALL[N] at its top. */
   var RECALL = [
     { q: "What are the 3 parts of a good ask?", a: "Who you are. What: the real facts. Want: what you want back." },
     { q: "Which part do people skip the most?", a: "The What. Leave out the real facts and Claude makes things up." },
-    { q: "What do you do if Claude's answer is not quite right?", a: "Just tell it. Say what to change, like: shorter, friendlier, or use my real name." }
+    { q: "What do you do if Claude's answer is not quite right?", a: "Just tell it. Say what to change, like: shorter, friendlier, or use my real name." },
+    { q: "What does the three dots button do?", a: "It opens More options. That menu uses words, not pictures." },
+    { q: "How do you make a picture button tell you its name?", a: "Press and hold it for a second. On a laptop, rest the mouse pointer on it." },
+    { q: "Which picture means attach a file or a photo?", a: "The paperclip. Some apps use a plus instead." },
+    { q: "How do you take a screenshot on most Android phones?", a: "Press the power button and volume down at the same time." },
+    { q: "Where do you look first when you can't find a setting?", a: "The search box at the top of Settings." },
+    { q: "What do you do after 2 minutes of hunting?", a: "Stop. Take a screenshot and ask Claude, or tap Hey Professor." }
   ];
 
-  var MISSIONS = [
-    { id: "m1", title: "Mic check", pts: 10,
-      why: "Get Claude talking to you. You cannot break it.",
-      parts: [ { t: "Hi Claude, I'm brand new to this. In two short sentences, tell me what you can help me with." } ],
-      tip: "If the words come out wrong, just say it again." },
-    { id: "m2", title: "The 3-part ask", pts: 10,
-      why: "Every good ask has 3 parts: who you are, the real facts, and what you want back.",
-      parts: [
-        { l: "who", t: "I'm cooking dinner for 4 people tonight." },
-        { l: "what", t: "I have chicken, rice, frozen peas, and 30 minutes." },
-        { l: "want", t: "Give me one easy recipe with short steps I can read on my phone." } ],
-      tip: "Say what is really in your kitchen. The real facts are what make the answer good." },
-    { id: "m3", title: "Birthday text", pts: 10, recall: 0,
-      why: "Write a birthday text that sounds like you, not a card.",
-      parts: [
-        { l: "who", t: "I'm writing a birthday text to my grandkid." },
-        { l: "what", t: "Their name is [name]. They turn [age] on [day]. They love [two things they love]." },
-        { l: "want", t: "Write 3 short, fun texts I can pick from." } ],
-      tip: "Say the real name and the real things they love. Then pick the one you like best." },
-    { id: "m4", title: "Fix my text", pts: 10, recall: 1,
-      why: "Let Claude polish something you already wrote.",
-      parts: [
-        { l: "who", t: "I wrote a text to a friend." },
-        { l: "what", t: "Here it is: [say your text]." },
-        { l: "want", t: "Make it shorter and friendlier, and keep what I meant." } ],
-      tip: "Not quite right? Tell it what to change. That is part of the skill." },
-    { id: "m5", title: "Store run", pts: 10, recall: 2,
-      why: "Make a shopping list that fits a real budget.",
-      parts: [
-        { l: "who", t: "I'm shopping for myself for the next 3 days." },
-        { l: "what", t: "I have [how much money]. I already have [what is in my fridge]." },
-        { l: "want", t: "Make a list grouped by store aisle, with rough prices." } ],
-      tip: "Prices are guesses. Check them at the store." },
-    { id: "m6", title: "Group invite", pts: 10, recall: 0,
-      why: "Get people to show up for something you care about.",
-      parts: [
-        { l: "who", t: "I'm starting a small group about [a cause I care about]." },
-        { l: "what", t: "The first meeting is [day and time] at [place]. It is free and anyone can come." },
-        { l: "want", t: "Write a warm, short invite I can text to friends." } ],
-      tip: "Ask for 3 versions if the first one does not sound like you." },
-    { id: "m7", title: "Answer a review", pts: 15, biz: true, recall: 1,
-      why: "Shop owners pay people to answer their online reviews. Try one.",
-      parts: [
-        { l: "who", t: "Pretend you own a small bakery in Petaluma." },
-        { l: "what", t: "A customer wrote: The cookies were great, but I waited 20 minutes in line." },
-        { l: "want", t: "Write a kind 3-sentence reply from the owner that thanks them and says how you will fix the wait." } ],
-      tip: "Read it out loud. Would a real owner be glad to post it?" },
-    { id: "m8", title: "Catch the robot", pts: 15, recall: 2,
-      why: "Claude can be wrong and still sound sure. Checking is part of the job.",
-      parts: [
-        { l: "who", t: "You just helped me with [what Claude helped with]." },
-        { l: "what", t: "I want to use it for real, so it has to be right." },
-        { l: "want", t: "How sure are you? Tell me the one thing I should double check myself." } ],
-      tip: "Any facts, prices, or hours: check them before you use them." },
-    { id: "m9", title: "Boss level: 10 real questions", pts: 50, boss: true, recall: 0,
-      why: "Ask Claude 10 real questions from your own life this week. Use the 3 parts.",
-      parts: [
-        { l: "who", t: "[Who you are, or who it is for]" },
-        { l: "what", t: "[The real facts]" },
-        { l: "want", t: "[What you want back]" } ],
-      tip: "Anything counts: a recipe, a letter, a plan for your day, a question about your phone." }
-  ];
+  /* Missions by level. Kinds: (none) = words to say to Claude; "do" = steps on the phone, then words for Claude;
+     "pics" = study a set of button pictures, then a game. boss: true adds a counter (count.goal). */
+  var MISSIONS = {
+    1: [
+      { id: "m1", title: "Mic check", pts: 10,
+        why: "Get Claude talking to you. You cannot break it.",
+        parts: [ { t: "Hi Claude, I'm brand new to this. In two short sentences, tell me what you can help me with." } ],
+        tip: "If the words come out wrong, just say it again." },
+      { id: "m2", title: "The 3-part ask", pts: 10,
+        why: "Every good ask has 3 parts: who you are, the real facts, and what you want back.",
+        parts: [
+          { l: "who", t: "I'm cooking dinner for 4 people tonight." },
+          { l: "what", t: "I have chicken, rice, frozen peas, and 30 minutes." },
+          { l: "want", t: "Give me one easy recipe with short steps I can read on my phone." } ],
+        tip: "Say what is really in your kitchen. The real facts are what make the answer good." },
+      { id: "m3", title: "Birthday text", pts: 10, recall: 0,
+        why: "Write a birthday text that sounds like you, not a card.",
+        parts: [
+          { l: "who", t: "I'm writing a birthday text to my grandkid." },
+          { l: "what", t: "Their name is [name]. They turn [age] on [day]. They love [two things they love]." },
+          { l: "want", t: "Write 3 short, fun texts I can pick from." } ],
+        tip: "Say the real name and the real things they love. Then pick the one you like best." },
+      { id: "m4", title: "Fix my text", pts: 10, recall: 1,
+        why: "Let Claude polish something you already wrote.",
+        parts: [
+          { l: "who", t: "I wrote a text to a friend." },
+          { l: "what", t: "Here it is: [say your text]." },
+          { l: "want", t: "Make it shorter and friendlier, and keep what I meant." } ],
+        tip: "Not quite right? Tell it what to change. That is part of the skill." },
+      { id: "m5", title: "Store run", pts: 10, recall: 2,
+        why: "Make a shopping list that fits a real budget.",
+        parts: [
+          { l: "who", t: "I'm shopping for myself for the next 3 days." },
+          { l: "what", t: "I have [how much money]. I already have [what is in my fridge]." },
+          { l: "want", t: "Make a list grouped by store aisle, with rough prices." } ],
+        tip: "Prices are guesses. Check them at the store." },
+      { id: "m6", title: "Group invite", pts: 10, recall: 0,
+        why: "Get people to show up for something you care about.",
+        parts: [
+          { l: "who", t: "I'm starting a small group about [a cause I care about]." },
+          { l: "what", t: "The first meeting is [day and time] at [place]. It is free and anyone can come." },
+          { l: "want", t: "Write a warm, short invite I can text to friends." } ],
+        tip: "Ask for 3 versions if the first one does not sound like you." },
+      { id: "m7", title: "Answer a review", pts: 15, biz: true, recall: 1,
+        why: "Shop owners pay people to answer their online reviews. Try one.",
+        parts: [
+          { l: "who", t: "Pretend you own a small bakery in Petaluma." },
+          { l: "what", t: "A customer wrote: The cookies were great, but I waited 20 minutes in line." },
+          { l: "want", t: "Write a kind 3-sentence reply from the owner that thanks them and says how you will fix the wait." } ],
+        tip: "Read it out loud. Would a real owner be glad to post it?" },
+      { id: "m8", title: "Catch the robot", pts: 15, recall: 2,
+        why: "Claude can be wrong and still sound sure. Checking is part of the job.",
+        parts: [
+          { l: "who", t: "You just helped me with [what Claude helped with]." },
+          { l: "what", t: "I want to use it for real, so it has to be right." },
+          { l: "want", t: "How sure are you? Tell me the one thing I should double check myself." } ],
+        tip: "Any facts, prices, or hours: check them before you use them." },
+      { id: "m9", title: "Boss level: 10 real questions", pts: 50, boss: true, recall: 0,
+        count: { goal: 10, h: "Count your questions", p: "Ask Claude real questions from your own life. Tap plus after each one.", unit: "questions" },
+        why: "Ask Claude 10 real questions from your own life this week. Use the 3 parts.",
+        parts: [
+          { l: "who", t: "[Who you are, or who it is for]" },
+          { l: "what", t: "[The real facts]" },
+          { l: "want", t: "[What you want back]" } ],
+        tip: "Anything counts: a recipe, a letter, a plan for your day, a question about your phone." }
+    ],
+    2: [
+      { id: "l2m1", title: "Pictures 1: Get around", pts: 10, kind: "pics", set: "nav", recall: 0,
+        why: "Eight pictures move you around almost every app. Learn them, then play a quick game.",
+        parts: [ { t: "I'm learning the pictures on phone buttons. Quiz me: describe one picture, and I'll guess its name." } ],
+        tip: "Not sure what a picture does? Press and hold it for a second. Many apps show its name." },
+      { id: "l2m2", title: "Pictures 2: Do things", pts: 10, kind: "pics", set: "act", recall: 3,
+        why: "Eight pictures that get things done: share, attach, add, edit, delete, send, talk and take a photo.",
+        parts: [ { t: "I see a button that looks like [describe the picture]. What is it called, and what does it do?" } ],
+        tip: "To send, look for a paper airplane or an arrow." },
+      { id: "l2m3", title: "Pictures 3: Files and saving", pts: 10, kind: "pics", set: "file", recall: 5,
+        why: "Eight pictures for files, copy and paste. This is where the file button hides.",
+        parts: [ { t: "I want to add a file in [app name]. Which picture do I look for, and where is it on the screen?" } ],
+        tip: "One job can wear different pictures. To add a file, look for a paperclip, a plus, an up arrow or a folder." },
+      { id: "l2m4", title: "Make a picture say its name", pts: 10, kind: "do", recall: 1,
+        why: "Nobody knows every picture. You can make almost any button tell you its name.",
+        steps: [
+          "Open an app with pictures at the top, like Gmail or Chrome.",
+          "Press and hold one picture for a second. In many apps, its name pops up. If a menu opens instead, tap Back.",
+          "Tap the three dots (More options). Those choices use words, not pictures. Read them.",
+          "Tap Back to close the menu." ],
+        parts: [ { t: "I see a button that looks like [describe the picture]. What is it called, and what does it do?" } ],
+        tip: "On a laptop, rest the mouse pointer on a picture for a second to see its name." },
+      { id: "l2m5", title: "Screenshot and ask", pts: 15, kind: "do", recall: 4,
+        why: "Lost for 2 minutes? Stop hunting. A screenshot and one question to Claude gets you unstuck.",
+        steps: [
+          "Open the screen you have a question about.",
+          "Press the power button and volume down at the same time, then let go. That takes a screenshot on most Android phones.",
+          "Open Claude. Tap the button for adding a photo, often a plus or a paperclip, and pick your screenshot.",
+          "Ask your question, using the words below." ],
+        parts: [ { t: "Here is a screenshot of my phone. I want to [what you want to do]. Which button do I tap? Tell me what it looks like and where it is." } ],
+        tip: "Your screenshots are saved with your photos, in a folder called Screenshots." },
+      { id: "l2m6", title: "Copy and paste", pts: 10, kind: "do", recall: 6,
+        why: "Copy and paste moves words from one place to another, so you never type them twice.",
+        steps: [
+          "Open a text or an email that has words in it.",
+          "Press and hold a word until it is highlighted. Drag the little handles to cover all the words you want.",
+          "Tap Copy.",
+          "Open Claude. Press and hold inside the box where you type, then tap Paste." ],
+        parts: [ { t: "I'm practicing copy and paste. I just pasted this: [paste here]. Did it work?" } ],
+        tip: "On this board, the Copy the words button copies for you. Then you only paste." },
+      { id: "l2m7", title: "Find it in Settings", pts: 10, kind: "do", recall: 8,
+        why: "Settings has hundreds of choices. The search box finds any of them in seconds.",
+        steps: [
+          "Open Settings. It is the gear picture.",
+          "At the very top, tap the magnifying glass or the box that says Search.",
+          "Say or type: text size. Tap the result, look around, then tap Back.",
+          "Do two more: search for battery, then for Wi-Fi." ],
+        parts: [ { t: "Where in my phone's Settings do I change [what you want to change]? My phone is a [phone brand]. One step at a time." } ],
+        tip: "Searching beats hunting through menus, every time." },
+      { id: "l2m8", title: "Email with a photo", pts: 15, kind: "do", recall: 7,
+        why: "Sending a photo by email is how you will send work to customers later.",
+        steps: [
+          "Open Gmail. Tap Compose, the button with the pencil.",
+          "In To, say or type your own email address. This one goes to you.",
+          "Add a subject, like: My first photo email. Then say one line in the message.",
+          "Tap the paperclip, pick a photo, then tap the paper airplane to send.",
+          "Open your inbox and find it." ],
+        parts: [ { t: "I'm sending my first email with a photo in the Gmail app. Walk me through it one step at a time. Wait until I say done." } ],
+        tip: "Before you send, spell the address back letter by letter. One wrong letter and it goes to a stranger, or nowhere." },
+      { id: "l2m9", title: "Boss level: find 10 buttons", pts: 50, boss: true, recall: 4,
+        count: { goal: 10, h: "Count your buttons", p: "Each time you learn the name of a new button in one of your apps, tap plus.", unit: "buttons" },
+        lead: "For each button, press and hold it. Or open Claude, tap the microphone, and say:",
+        why: "This week, find 10 picture buttons in your own apps. For each one, press and hold it to see its name, or ask Claude.",
+        parts: [ { t: "I see a button in [app name] that looks like [describe it]. What is it called, and what does it do?" } ],
+        tip: "Write the tricky ones on your Lost Card, with a little drawing." }
+    ]
+  };
+
+  /* Button pictures for the "pics" missions and the guide. icon names a shape in ICONS. looks is read to screen readers. */
+  var PICS = {
+    nav: { name: "Get around", items: [
+      { icon: "arrow_back", name: "Back", does: "Goes back one screen.", looks: "an arrow pointing left" },
+      { icon: "home", name: "Home", does: "Goes to the start page of the app.", looks: "a little house" },
+      { icon: "close", name: "Close", does: "Closes a window, a message or a menu.", looks: "an X" },
+      { icon: "menu", name: "Menu", does: "Opens a list of the app's main places.", looks: "three lines stacked up" },
+      { icon: "more_vert", name: "More options", does: "Opens a menu of extra choices, in words.", looks: "three dots, one above the other" },
+      { icon: "search", name: "Search", does: "Finds things. Tap it, then say or type what you want.", looks: "a magnifying glass" },
+      { icon: "settings", name: "Settings", does: "Changes how the app or the phone works.", looks: "a gear" },
+      { icon: "keyboard_arrow_down", name: "Show more", does: "Opens a list or shows more choices.", looks: "a V, like an arrow pointing down" } ] },
+    act: { name: "Do things", items: [
+      { icon: "share", name: "Share", does: "Sends this to another app or person.", looks: "three dots joined by lines" },
+      { icon: "attach_file", name: "Attach", does: "Adds a file or a photo to a message.", looks: "a paperclip" },
+      { icon: "add", name: "Add", does: "Makes something new: a message, a file or a contact.", looks: "a plus sign" },
+      { icon: "edit", name: "Edit", does: "Lets you change or write something.", looks: "a pencil" },
+      { icon: "delete", name: "Delete", does: "Throws it away. Many apps let you undo right after.", looks: "a trash can" },
+      { icon: "send", name: "Send", does: "Sends your message.", looks: "a paper airplane" },
+      { icon: "mic", name: "Microphone", does: "Lets you talk instead of type.", looks: "a microphone" },
+      { icon: "photo_camera", name: "Camera", does: "Takes a new photo.", looks: "a camera" } ] },
+    file: { name: "Files and saving", items: [
+      { icon: "folder", name: "Folder", does: "Holds files, like a drawer.", looks: "a folder with a tab" },
+      { icon: "description", name: "File", does: "One document, like a letter or a form.", looks: "a page with lines and a folded corner" },
+      { icon: "download", name: "Download", does: "Saves something from the internet onto your phone.", looks: "an arrow pointing down onto a line" },
+      { icon: "upload", name: "Upload", does: "Sends something from your phone up to the internet.", looks: "an arrow pointing up from a line" },
+      { icon: "content_copy", name: "Copy", does: "Copies words or a file so you can paste them.", looks: "two pages, one behind the other" },
+      { icon: "content_paste", name: "Paste", does: "Puts what you copied right here.", looks: "a clipboard" },
+      { icon: "undo", name: "Undo", does: "Takes back your last change.", looks: "an arrow curving back to the left" },
+      { icon: "refresh", name: "Refresh", does: "Loads the page again, to show the newest version.", looks: "an arrow going around in a circle" } ] }
+  };
+  var PIC_SETS = ["nav", "act", "file"];
+
+  /* Shapes: Material Symbols (Outlined, weight 400) by Google, Apache License 2.0. viewBox 0 -960 960 960. */
+  var ICONS = {
+    arrow_back: "m274-450 248 248-42 42-320-320 320-320 42 42-248 248h526v60H274Z",
+    home: "M220-180h150v-250h220v250h150v-390L480-765 220-570v390Zm-60 60v-480l320-240 320 240v480H530v-250H430v250H160Zm320-353Z",
+    close: "m249-207-42-42 231-231-231-231 42-42 231 231 231-231 42 42-231 231 231 231-42 42-231-231-231 231Z",
+    menu: "M120-240v-60h720v60H120Zm0-210v-60h720v60H120Zm0-210v-60h720v60H120Z",
+    more_vert: "M479.86-160Q460-160 446-174.14t-14-34Q432-228 446.14-242t34-14Q500-256 514-241.86t14 34Q528-188 513.86-174t-34 14Zm0-272Q460-432 446-446.14t-14-34Q432-500 446.14-514t34-14Q500-528 514-513.86t14 34Q528-460 513.86-446t-34 14Zm0-272Q460-704 446-718.14t-14-34Q432-772 446.14-786t34-14Q500-800 514-785.86t14 34Q528-732 513.86-718t-34 14Z",
+    search: "M796-121 533-384q-30 26-70 40.5T378-329q-108 0-183-75t-75-181q0-106 75-181t182-75q106 0 180.5 75T632-585q0 43-14 83t-42 75l264 262-44 44ZM377-389q81 0 138-57.5T572-585q0-81-57-138.5T377-781q-82 0-139.5 57.5T180-585q0 81 57.5 138.5T377-389Z",
+    settings: "m388-80-20-126q-19-7-40-19t-37-25l-118 54-93-164 108-79q-2-9-2.5-20.5T185-480q0-9 .5-20.5T188-521L80-600l93-164 118 54q16-13 37-25t40-18l20-127h184l20 126q19 7 40.5 18.5T669-710l118-54 93 164-108 77q2 10 2.5 21.5t.5 21.5q0 10-.5 21t-2.5 21l108 78-93 164-118-54q-16 13-36.5 25.5T592-206L572-80H388Zm48-60h88l14-112q33-8 62.5-25t53.5-41l106 46 40-72-94-69q4-17 6.5-33.5T715-480q0-17-2-33.5t-7-33.5l94-69-40-72-106 46q-23-26-52-43.5T538-708l-14-112h-88l-14 112q-34 7-63.5 24T306-642l-106-46-40 72 94 69q-4 17-6.5 33.5T245-480q0 17 2.5 33.5T254-413l-94 69 40 72 106-46q24 24 53.5 41t62.5 25l14 112Zm44-210q54 0 92-38t38-92q0-54-38-92t-92-38q-54 0-92 38t-38 92q0 54 38 92t92 38Zm0-130Z",
+    keyboard_arrow_down: "M480-344 240-584l43-43 197 197 197-197 43 43-240 240Z",
+    share: "M686-80q-47.5 0-80.75-33.25T572-194q0-8 5-34L278-403q-16.28 17.34-37.64 27.17Q219-366 194-366q-47.5 0-80.75-33T80-480q0-48 33.25-81T194-594q24 0 45 9.3 21 9.29 37 25.7l301-173q-2-8-3.5-16.5T572-766q0-47.5 33.25-80.75T686-880q47.5 0 80.75 33.25T800-766q0 47.5-33.25 80.75T686-652q-23.27 0-43.64-9Q622-670 606-685L302-516q3 8 4.5 17.5t1.5 18q0 8.5-1 16t-3 15.5l303 173q16-15 36.09-23.5 20.1-8.5 43.07-8.5Q734-308 767-274.75T800-194q0 47.5-33.25 80.75T686-80Zm.04-60q22.96 0 38.46-15.54 15.5-15.53 15.5-38.5 0-22.96-15.54-38.46-15.53-15.5-38.5-15.5-22.96 0-38.46 15.54-15.5 15.53-15.5 38.5 0 22.96 15.54 38.46 15.53 15.5 38.5 15.5Zm-492-286q22.96 0 38.46-15.54 15.5-15.53 15.5-38.5 0-22.96-15.54-38.46-15.53-15.5-38.5-15.5-22.96 0-38.46 15.54-15.5 15.53-15.5 38.5 0 22.96 15.54 38.46 15.53 15.5 38.5 15.5ZM724.5-727.54q15.5-15.53 15.5-38.5 0-22.96-15.54-38.46-15.53-15.5-38.5-15.5-22.96 0-38.46 15.54-15.5 15.53-15.5 38.5 0 22.96 15.54 38.46 15.53 15.5 38.5 15.5 22.96 0 38.46-15.54ZM686-194ZM194-480Zm492-286Z",
+    attach_file: "M728-326q0 103-72.18 174.5-72.17 71.5-175 71.5Q378-80 305.5-151.5T233-326v-380q0-72.5 51.5-123.25T408-880q72 0 123.5 50.75T583-706v360q0 42-30 72t-72.5 30q-42.5 0-72.5-29.67-30-29.68-30-72.33v-370h60v370q0 17 12.5 29.5t30.64 12.5q18.14 0 30-12.5T523-346v-360q0-48-33.5-81t-81.71-33q-48.21 0-81.5 33.06T293-706v380q0 78 54.97 132T481-140q77.92 0 132.46-54Q668-248 668-326v-390h60v390Z",
+    add: "M450-450H200v-60h250v-250h60v250h250v60H510v250h-60v-250Z",
+    edit: "M180-180h44l472-471-44-44-472 471v44Zm-60 60v-128l575-574q8-8 19-12.5t23-4.5q11 0 22 4.5t20 12.5l44 44q9 9 13 20t4 22q0 11-4.5 22.5T823-694L248-120H120Zm659-617-41-41 41 41Zm-105 64-22-22 44 44-22-22Z",
+    delete: "M261-120q-24.75 0-42.37-17.63Q201-155.25 201-180v-570h-41v-60h188v-30h264v30h188v60h-41v570q0 24-18 42t-42 18H261Zm438-630H261v570h438v-570ZM367-266h60v-399h-60v399Zm166 0h60v-399h-60v399ZM261-750v570-570Z",
+    send: "M120-160v-640l760 320-760 320Zm60-93 544-227-544-230v168l242 62-242 60v167Zm0 0v-457 457Z",
+    mic: "M408-453.92q-29-30.91-29-75.08v-251q0-41.67 29.44-70.83Q437.88-880 479.94-880t71.56 29.17Q581-821.67 581-780v251q0 44.17-29 75.08Q523-423 480-423t-72-30.92ZM480-651Zm-30 531v-136q-106-11-178-89t-72-184h60q0 91 64.29 153t155.5 62q91.21 0 155.71-62Q700-438 700-529h60q0 106-72 184t-178 89v136h-60Zm59.5-376.5Q521-510 521-529v-251q0-17-11.79-28.5T480-820q-17.42 0-29.21 11.5T439-780v251q0 19 11.5 32.5T480-483q18 0 29.5-13.5Z",
+    photo_camera: "M479.5-267q72.5 0 121.5-49t49-121.5q0-72.5-49-121T479.5-607q-72.5 0-121 48.5t-48.5 121q0 72.5 48.5 121.5t121 49Zm0-60q-47.5 0-78.5-31.5t-31-79q0-47.5 31-78.5t78.5-31q47.5 0 79 31t31.5 78.5q0 47.5-31.5 79t-79 31.5ZM140-120q-24 0-42-18t-18-42v-513q0-23 18-41.5t42-18.5h147l73-87h240l73 87h147q23 0 41.5 18.5T880-693v513q0 24-18.5 42T820-120H140Zm0-60h680v-513H645l-73-87H388l-73 87H140v513Zm340-257Z",
+    folder: "M140-160q-24 0-42-18.5T80-220v-520q0-23 18-41.5t42-18.5h281l60 60h339q23 0 41.5 18.5T880-680v460q0 23-18.5 41.5T820-160H140Zm0-60h680v-460H456l-60-60H140v520Zm0 0v-520 520Z",
+    description: "M319-250h322v-60H319v60Zm0-170h322v-60H319v60ZM220-80q-24 0-42-18t-18-42v-680q0-24 18-42t42-18h361l219 219v521q0 24-18 42t-42 18H220Zm331-554v-186H220v680h520v-494H551ZM220-820v186-186 680-680Z",
+    download: "M480-313 287-506l43-43 120 120v-371h60v371l120-120 43 43-193 193ZM220-160q-24 0-42-18t-18-42v-143h60v143h520v-143h60v143q0 24-18 42t-42 18H220Z",
+    upload: "M450-313v-371L330-564l-43-43 193-193 193 193-43 43-120-120v371h-60ZM220-160q-24 0-42-18t-18-42v-143h60v143h520v-143h60v143q0 24-18 42t-42 18H220Z",
+    content_copy: "M300-200q-24 0-42-18t-18-42v-560q0-24 18-42t42-18h440q24 0 42 18t18 42v560q0 24-18 42t-42 18H300Zm0-60h440v-560H300v560ZM180-80q-24 0-42-18t-18-42v-620h60v620h500v60H180Zm120-180v-560 560Z",
+    content_paste: "M180-120q-26 0-43-17t-17-43v-600q0-26 17-43t43-17h202q7-35 34.5-57.5T480-920q36 0 63.5 22.5T578-840h202q26 0 43 17t17 43v600q0 26-17 43t-43 17H180Zm0-60h600v-600h-60v90H240v-90h-60v600Zm328.5-611.5Q520-803 520-820t-11.5-28.5Q497-860 480-860t-28.5 11.5Q440-837 440-820t11.5 28.5Q463-780 480-780t28.5-11.5Z",
+    undo: "M259-200v-60h310q70 0 120.5-46.5T740-422q0-69-50.5-115.5T569-584H274l114 114-42 42-186-186 186-186 42 42-114 114h294q95 0 163.5 64T800-422q0 94-68.5 158T568-200H259Z",
+    refresh: "M480-160q-133 0-226.5-93.5T160-480q0-133 93.5-226.5T480-800q85 0 149 34.5T740-671v-129h60v254H546v-60h168q-38-60-97-97t-137-37q-109 0-184.5 75.5T220-480q0 109 75.5 184.5T480-220q83 0 152-47.5T728-393h62q-29 105-115 169t-195 64Z"
+  };
 
   var LABELS = { who: "Who you are", what: "What: the real facts", want: "Want: what you want back" };
 
@@ -381,7 +605,7 @@ a.call:focus-visible { outline: 4px solid var(--fg); outline-offset: 3px; }
 
   /* ---------- state ---------- */
   var KEY = "enter-key-board-v1";
-  var state = { points: 0, done: {}, days: [], streak: 0, last: "", count: 0, name: "", askedName: false };
+  var state = { points: 0, done: {}, days: [], streak: 0, last: "", counts: {}, name: "", askedName: false };
   function load() {
     try {
       var raw = localStorage.getItem(KEY);
@@ -389,11 +613,13 @@ a.call:focus-visible { outline: 4px solid var(--fg); outline-offset: 3px; }
         var s = JSON.parse(raw);
         if (s && typeof s === "object") {
           state.points = +s.points || 0;
-          state.done = s.done || {};
+          state.done = (s.done && typeof s.done === "object") ? s.done : {};
           state.days = Array.isArray(s.days) ? s.days : [];
           state.streak = +s.streak || 0;
           state.last = s.last || "";
-          state.count = +s.count || 0;
+          state.counts = (s.counts && typeof s.counts === "object") ? s.counts : {};
+          /* Level 1 kept its boss counter in "count" before levels had their own counters. */
+          if (+s.count > 0 && !state.counts.m9) state.counts.m9 = +s.count;
           state.name = typeof s.name === "string" ? s.name.slice(0, 30) : "";
           state.askedName = !!s.askedName;
         }
@@ -420,13 +646,53 @@ a.call:focus-visible { outline: 4px solid var(--fg); outline-offset: 3px; }
     if (state.days.indexOf(t) === -1) { state.days.push(t); if (state.days.length > 60) state.days.shift(); }
   }
 
+  /* ---------- levels ---------- */
+  function list(n) { return MISSIONS[n] || []; }
+  function built(n) { return list(n).length > 0; }
+  function doneIn(n) { var c = 0; list(n).forEach(function (m) { if (state.done[m.id]) c++; }); return c; }
+  function levelDone(n) { return built(n) && doneIn(n) === list(n).length; }
+  function unlocked(n) { return n === 1 || levelDone(n - 1); }
+  function lastBuilt() { var n = 1; while (built(n + 1)) n++; return n; }
+  /* The first level that is not finished yet, or the last built level when all are finished. */
+  function currentLevel() { var n = 1; while (levelDone(n) && built(n + 1)) n++; return n; }
+  function nextIn(n) { var L = list(n); for (var i = 0; i < L.length; i++) { if (!state.done[L[i].id]) return i; } return -1; }
+  function countOf(ms) { return +state.counts[ms.id] || 0; }
+
   var $ = function (id) { return document.getElementById(id); };
   function say(msg) { var l = $("live"); l.textContent = ""; setTimeout(function () { l.textContent = msg; }, 50); }
-  function doneCount() { var c = 0; MISSIONS.forEach(function (m) { if (state.done[m.id]) c++; }); return c; }
-  function nextIndex() { for (var i = 0; i < MISSIONS.length; i++) { if (!state.done[MISSIONS[i].id]) return i; } return -1; }
+
+  /* ---------- pictures ---------- */
+  var SVGNS = "http://www.w3.org/2000/svg";
+  function iconSvg(name, size) {
+    var svg = document.createElementNS(SVGNS, "svg");
+    svg.setAttribute("viewBox", "0 -960 960 960");
+    svg.setAttribute("width", size); svg.setAttribute("height", size);
+    svg.setAttribute("aria-hidden", "true"); svg.setAttribute("focusable", "false");
+    var p = document.createElementNS(SVGNS, "path");
+    p.setAttribute("d", ICONS[name] || ""); p.setAttribute("fill", "currentColor");
+    svg.appendChild(p);
+    return svg;
+  }
+  function picRow(it) {
+    var li = document.createElement("li"); li.className = "pic-row";
+    var ico = document.createElement("span"); ico.className = "pic-ico"; ico.appendChild(iconSvg(it.icon, 44));
+    var txt = document.createElement("span");
+    var nm = document.createElement("span"); nm.className = "name"; nm.textContent = it.name;
+    var does = document.createElement("span"); does.className = "does"; does.textContent = it.does;
+    var looks = document.createElement("span"); looks.className = "looks"; looks.textContent = "Looks like " + it.looks + ".";
+    txt.appendChild(nm); txt.appendChild(does); txt.appendChild(looks);
+    li.appendChild(ico); li.appendChild(txt);
+    return li;
+  }
+  function picTotal() { var c = 0; PIC_SETS.forEach(function (k) { c += PICS[k].items.length; }); return c; }
+  function shuffle(a) {
+    for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
+  }
+  function range(n) { var a = []; for (var i = 0; i < n; i++) a.push(i); return a; }
 
   /* ---------- views ---------- */
-  var views = { welcome: $("welcome"), home: $("home"), level: $("level"), mission: $("mission") };
+  var views = { welcome: $("welcome"), home: $("home"), level: $("level"), mission: $("mission"), guide: $("guide") };
   function show(name, focusId) {
     Object.keys(views).forEach(function (k) { views[k].hidden = (k !== name); });
     stopSpeech();
@@ -440,8 +706,8 @@ a.call:focus-visible { outline: 4px solid var(--fg); outline-offset: 3px; }
     setHomeHelp();
     $("s-points").textContent = state.points;
     $("s-streak").textContent = currentStreak();
-    var all = doneCount() === MISSIONS.length;
-    $("s-level").textContent = 1;
+    var L = currentLevel();
+    $("s-level").textContent = L;
 
     var week = $("week"); week.textContent = "";
     var names = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
@@ -456,47 +722,54 @@ a.call:focus-visible { outline: 4px solid var(--fg); outline-offset: 3px; }
       cell.appendChild(dot); week.appendChild(cell);
     }
 
-    var ni = nextIndex();
-    $("go-next").textContent = ni === -1 ? "Level 1 done. See your missions" : "Start mission " + (ni + 1) + ": " + MISSIONS[ni].title;
+    var ni = nextIn(L);
+    $("go-next").textContent = ni === -1 ? "Level " + L + " done. See your missions" : "Start mission " + (ni + 1) + ": " + list(L)[ni].title;
 
     var ol = $("levels"); ol.textContent = "";
     LEVELS.forEach(function (lv) {
-      var li = document.createElement("li");
-      var open = lv.n === 1;
-      li.className = "level" + (open ? (all ? " done" : " open") : "");
-      var num = document.createElement("span"); num.className = "num"; num.setAttribute("aria-hidden", "true"); num.textContent = lv.n;
+      var n = lv.n, li = document.createElement("li");
+      var open = built(n) && unlocked(n), fin = levelDone(n);
+      li.className = "level" + (open ? (fin ? " done" : " open") : "");
+      var num = document.createElement("span"); num.className = "num"; num.setAttribute("aria-hidden", "true"); num.textContent = n;
       var txt = document.createElement("div"); txt.className = "txt";
-      var h = document.createElement("h3"); h.textContent = "Level " + lv.n + ": " + lv.name;
+      var h = document.createElement("h3"); h.textContent = "Level " + n + ": " + lv.name;
       var g = document.createElement("p"); g.className = "goal"; g.textContent = lv.goal;
       var tag = document.createElement("p"); tag.className = "tag";
+      txt.appendChild(h); txt.appendChild(g); txt.appendChild(tag);
       if (open) {
-        tag.textContent = all ? "Done. Great work." : doneCount() + " of " + MISSIONS.length + " missions done";
-        txt.appendChild(h); txt.appendChild(g); txt.appendChild(tag);
+        tag.textContent = fin ? "Done. Great work." : doneIn(n) + " of " + list(n).length + " missions done";
         var b = document.createElement("button"); b.type = "button"; b.className = "primary";
-        b.textContent = all ? "Replay Level 1" : "Play Level 1";
+        b.textContent = (fin ? "Replay Level " : "Play Level ") + n;
         b.style.marginTop = "10px";
-        b.addEventListener("click", function () { renderLevel(); show("level", "level-title"); });
+        b.addEventListener("click", function () { renderLevel(n); show("level", "level-title"); });
         txt.appendChild(b);
+      } else if (built(n)) {
+        tag.textContent = "Opens when Level " + (n - 1) + " is done.";
+      } else if (n === lastBuilt() + 1) {
+        tag.textContent = "Next. When Level " + (n - 1) + " is done, tap Hey Professor to open it.";
       } else {
-        tag.textContent = lv.n === 2
-          ? "Next. When Level 1 is done, tap Hey Professor to open it."
-          : "Locked.";
-        txt.appendChild(h); txt.appendChild(g); txt.appendChild(tag);
+        tag.textContent = "Locked.";
       }
       li.appendChild(num); li.appendChild(txt); ol.appendChild(li);
     });
   }
 
-  function renderLevel() {
-    var c = doneCount();
+  var lvl = 1;
+  function renderLevel(n) {
+    if (n) lvl = n;
+    var lv = LEVELS[lvl - 1], L = list(lvl), c = doneIn(lvl);
+    $("level-eyebrow").textContent = "Level " + lvl;
+    $("level-title").textContent = lv.name;
+    $("level-intro").textContent = lv.intro || lv.goal;
     var m = $("lvl-meter");
-    m.setAttribute("aria-valuemax", MISSIONS.length);
+    m.setAttribute("aria-label", "Level " + lvl + " progress");
+    m.setAttribute("aria-valuemax", L.length);
     m.setAttribute("aria-valuenow", c);
-    m.setAttribute("aria-valuetext", c + " of " + MISSIONS.length + " missions done");
-    $("lvl-bar").style.width = Math.round(c / MISSIONS.length * 100) + "%";
-    var ni = nextIndex();
+    m.setAttribute("aria-valuetext", c + " of " + L.length + " missions done");
+    $("lvl-bar").style.width = Math.round(c / L.length * 100) + "%";
+    var ni = nextIn(lvl);
     var ol = $("missions"); ol.textContent = "";
-    MISSIONS.forEach(function (ms, i) {
+    L.forEach(function (ms, i) {
       var li = document.createElement("li");
       var b = document.createElement("button"); b.type = "button";
       var isDone = !!state.done[ms.id];
@@ -513,6 +786,7 @@ a.call:focus-visible { outline: 4px solid var(--fg); outline-offset: 3px; }
   }
 
   var cur = 0;
+  function MS() { return list(lvl)[cur]; }
   function fullLine(ms) { return ms.parts.map(function (p) { return p.t; }).join(" "); }
   function fillText(el, text) {
     text.split(/(\[[^\]]+\])/).forEach(function (bit) {
@@ -525,21 +799,26 @@ a.call:focus-visible { outline: 4px solid var(--fg); outline-offset: 3px; }
       } else { el.appendChild(document.createTextNode(bit)); }
     });
   }
+  function leadFor(ms) {
+    if (ms.lead) return ms.lead;
+    if (ms.kind === "do") return "Stuck? Open Claude, tap the microphone, and say:";
+    if (ms.kind === "pics") return "Want more practice? Open Claude, tap the microphone, and say:";
+    if (ms.boss) return "Each time, open Claude, tap the microphone, and say all 3 parts:";
+    return "Open the Claude app, tap the microphone, and say:";
+  }
 
   function openMission(i) {
     cur = i;
-    var ms = MISSIONS[i];
-    $("m-eyebrow").textContent = "Mission " + (i + 1) + " of " + MISSIONS.length + "  |  +" + ms.pts + " points";
+    var ms = MS(), L = list(lvl);
+    $("m-eyebrow").textContent = "Level " + lvl + "  |  Mission " + (i + 1) + " of " + L.length + "  |  +" + ms.pts + " points";
     $("m-title").textContent = ms.title;
     $("m-why").textContent = ms.why;
     $("m-badge").hidden = !ms.biz;
     $("m-tip").textContent = ms.tip;
-    $("m-steps").firstChild.textContent = ms.boss
-      ? "Each time, open Claude, tap the microphone, and say all 3 parts:"
-      : "Open the Claude app, tap the microphone, and say:";
+    $("m-steps").firstChild.textContent = leadFor(ms);
 
     var rc = $("m-recall");
-    if (typeof ms.recall === "number") {
+    if (typeof ms.recall === "number" && RECALL[ms.recall]) {
       rc.hidden = false;
       $("m-recall-q").textContent = RECALL[ms.recall].q;
       $("m-recall-a").textContent = RECALL[ms.recall].a;
@@ -547,6 +826,17 @@ a.call:focus-visible { outline: 4px solid var(--fg); outline-offset: 3px; }
       $("m-recall-btn").setAttribute("aria-expanded", "false");
       $("m-recall-btn").textContent = "Show the answer";
     } else { rc.hidden = true; }
+
+    var doBox = $("m-do-box"), ol = $("m-do");
+    ol.textContent = "";
+    doBox.hidden = ms.kind !== "do";
+    if (ms.kind === "do") {
+      ms.steps.forEach(function (s) { var li = document.createElement("li"); li.textContent = s; ol.appendChild(li); });
+    }
+
+    game = null;
+    $("m-pics-box").hidden = ms.kind !== "pics";
+    if (ms.kind === "pics") renderStudy(ms.set);
 
     var box = $("m-say"); box.textContent = "";
     ms.parts.forEach(function (p) {
@@ -557,6 +847,11 @@ a.call:focus-visible { outline: 4px solid var(--fg); outline-offset: 3px; }
     });
 
     $("m-counter-box").hidden = !ms.boss;
+    if (ms.boss) {
+      $("c-h").textContent = ms.count.h;
+      $("c-p").textContent = ms.count.p;
+      $("c-plus").setAttribute("aria-label", "Add one " + ms.count.unit.replace(/s$/, ""));
+    }
     renderCounter();
 
     var isDone = !!state.done[ms.id];
@@ -569,38 +864,59 @@ a.call:focus-visible { outline: 4px solid var(--fg); outline-offset: 3px; }
   }
 
   function setNextLabel() {
-    var ni = nextIndex();
-    $("m-next").textContent = ni === -1 ? "See my levels" : "Next: " + MISSIONS[ni].title;
+    var ni = nextIn(lvl);
+    var label;
+    if (ni !== -1) label = "Next: " + list(lvl)[ni].title;
+    else if (built(lvl + 1)) label = "Start Level " + (lvl + 1);
+    else label = "See my levels";
+    $("m-next").textContent = label;
   }
 
-  function renderCounter() {
-    $("c-out").textContent = state.count;
-    var left = 10 - state.count;
-    $("c-left").textContent = left > 0 ? left + " to go." : "That is 10. Tap I did it.";
-    $("c-minus").disabled = state.count <= 0;
-    $("c-plus").disabled = state.count >= 10;
-    var ms = MISSIONS[cur];
-    if (ms && ms.boss && !state.done[ms.id]) {
-      $("m-done").disabled = state.count < 10;
-      $("m-done").textContent = state.count < 10 ? "I did it (after 10 questions)" : "I did it";
+  /* The I did it button waits for the counter (boss) or the picture game (pics). */
+  function syncDone() {
+    var ms = MS(), b = $("m-done");
+    if (!ms) return;
+    if (ms.boss && !state.done[ms.id]) {
+      var goal = ms.count.goal, c = countOf(ms);
+      b.disabled = c < goal;
+      b.textContent = c < goal ? "I did it (after " + goal + " " + ms.count.unit + ")" : "I did it";
+    } else if (ms.kind === "pics" && !state.done[ms.id]) {
+      var ok = !!(game && game.finished && game.set === ms.set);
+      b.disabled = !ok;
+      b.textContent = ok ? "I did it" : "I did it (after the game)";
     } else {
-      $("m-done").disabled = false;
-      $("m-done").textContent = "I did it";
+      b.disabled = false;
+      b.textContent = "I did it";
     }
   }
 
+  function renderCounter() {
+    var ms = MS();
+    if (ms && ms.boss) {
+      var goal = ms.count.goal, c = countOf(ms), left = goal - c;
+      $("c-out").textContent = c;
+      $("c-left").textContent = left > 0 ? left + " to go." : "That is " + goal + ". Tap I did it.";
+      $("c-minus").disabled = c <= 0;
+      $("c-plus").disabled = c >= goal;
+    }
+    syncDone();
+  }
+
   function complete() {
-    var ms = MISSIONS[cur];
+    var ms = MS();
     if (state.done[ms.id]) return;
     state.done[ms.id] = true;
     state.points += ms.pts;
     markToday();
     save();
     setMissionHelp();
-    var all = doneCount() === MISSIONS.length;
-    var cheer = all
-      ? "Level 1 done! You earned " + ms.pts + " points. Tap Hey Professor to open Level 2."
-      : "+" + ms.pts + " points. " + CHEERS[Math.floor(Math.random() * CHEERS.length)];
+    var cheer;
+    if (levelDone(lvl)) {
+      cheer = "Level " + lvl + " done! You earned " + ms.pts + " points. " +
+        (built(lvl + 1) ? "Level " + (lvl + 1) + " is open." : "Tap Hey Professor to open Level " + (lvl + 1) + ".");
+    } else {
+      cheer = "+" + ms.pts + " points. " + CHEERS[Math.floor(Math.random() * CHEERS.length)];
+    }
     $("m-cheer").textContent = cheer;
     $("m-done").hidden = true;
     $("m-after").hidden = false;
@@ -609,14 +925,107 @@ a.call:focus-visible { outline: 4px solid var(--fg); outline-offset: 3px; }
     $("m-next").focus();
   }
 
+  /* ---------- picture missions: study list, then a game ---------- */
+  var game = null;
+  function renderStudy(setKey) {
+    var set = PICS[setKey], ul = $("g-list");
+    ul.textContent = "";
+    set.items.forEach(function (it) { ul.appendChild(picRow(it)); });
+    $("g-study-h").textContent = "The " + set.items.length + " pictures: " + set.name;
+    $("g-guide").textContent = "See all " + picTotal() + " pictures";
+    $("g-study").hidden = false; $("g-play").hidden = true; $("g-end").hidden = true;
+  }
+  function startGame() {
+    var ms = MS(), items = PICS[ms.set].items;
+    game = { set: ms.set, order: shuffle(range(items.length)), q: 0, first: 0, missed: false, finished: false };
+    $("g-study").hidden = true; $("g-end").hidden = true; $("g-play").hidden = false;
+    syncDone();
+    askQ();
+  }
+  function askQ() {
+    var items = PICS[game.set].items, right = game.order[game.q], it = items[right];
+    game.missed = false;
+    $("g-count").textContent = "Picture " + (game.q + 1) + " of " + items.length;
+    $("g-q").textContent = "Which picture means " + it.name + "?";
+    $("g-fb").textContent = ""; $("g-fb").className = "fb";
+    $("g-next").hidden = true;
+    var others = shuffle(range(items.length).filter(function (i) { return i !== right; })).slice(0, 3);
+    var box = $("g-opts"); box.textContent = "";
+    shuffle(others.concat([right])).forEach(function (idx) {
+      var o = items[idx];
+      var b = document.createElement("button"); b.type = "button"; b.className = "opt";
+      b.setAttribute("aria-label", "Picture of " + o.looks);
+      b.setAttribute("data-icon", o.icon);
+      b.appendChild(iconSvg(o.icon, 56));
+      b.addEventListener("click", function () { answer(b, idx); });
+      box.appendChild(b);
+    });
+    $("g-q").focus();
+  }
+  function tag(b, text) {
+    var s = document.createElement("span"); s.className = "opt-tag"; s.setAttribute("aria-hidden", "true"); s.textContent = text;
+    b.appendChild(s);
+  }
+  function answer(b, idx) {
+    if (!game || b.getAttribute("aria-disabled") === "true" || b.disabled) return;
+    var items = PICS[game.set].items, right = game.order[game.q], it = items[right];
+    if (idx === right) {
+      if (!game.missed) game.first++;
+      b.classList.add("is-right"); tag(b, "Right");
+      b.setAttribute("aria-label", "Picture of " + it.looks + ". Right.");
+      Array.prototype.forEach.call($("g-opts").children, function (x) { x.disabled = true; });
+      var msg = "Yes! That is " + it.name + ". " + it.does;
+      $("g-fb").textContent = msg; $("g-fb").className = "fb good";
+      $("g-next").textContent = game.q === items.length - 1 ? "Finish the game" : "Next picture";
+      $("g-next").hidden = false;
+      say(msg);
+      $("g-next").focus();
+    } else {
+      game.missed = true;
+      b.classList.add("is-wrong"); tag(b, "Not this one");
+      b.setAttribute("aria-disabled", "true");
+      b.setAttribute("aria-label", "Picture of " + items[idx].looks + ". Not this one.");
+      var msg2 = "Not that one. That picture is " + items[idx].name + ". Try again.";
+      $("g-fb").textContent = msg2; $("g-fb").className = "fb bad";
+      say(msg2);
+    }
+  }
+  function nextQ() {
+    var items = PICS[game.set].items;
+    if (game.q < items.length - 1) { game.q++; askQ(); return; }
+    game.finished = true;
+    $("g-play").hidden = true; $("g-end").hidden = false;
+    var s = "Game done! " + game.first + " of " + items.length + " right on the first try.";
+    $("g-score").textContent = s + (game.first === items.length ? " Perfect." : " Play again any time.");
+    syncDone();
+    if (!state.done[MS().id]) { say(s + " Now tap I did it."); $("m-done").focus(); }
+    else { say(s); $("g-again").focus(); }
+  }
+
+  /* ---------- guide ---------- */
+  var guideFrom = "home";
+  function renderGuide() {
+    var box = $("guide-sets"); box.textContent = "";
+    PIC_SETS.forEach(function (k) {
+      var set = PICS[k];
+      var h = document.createElement("h2"); h.className = "h3"; h.textContent = set.name;
+      var ul = document.createElement("ul"); ul.className = "pics";
+      set.items.forEach(function (it) { ul.appendChild(picRow(it)); });
+      box.appendChild(h); box.appendChild(ul);
+    });
+  }
+  function openGuide(from) {
+    guideFrom = from;
+    renderGuide();
+    show("guide", "guide-title");
+  }
+
   /* ---------- speech ---------- */
   var canSpeak = false;
   try { canSpeak = "speechSynthesis" in window && typeof SpeechSynthesisUtterance === "function"; } catch (e) {}
-  if (!canSpeak) $("m-speak").hidden = true;
+  if (!canSpeak) { $("m-speak").hidden = true; $("g-say").hidden = true; }
   function stopSpeech() { try { if (canSpeak) window.speechSynthesis.cancel(); } catch (e) {} }
-  function speakMission() {
-    var ms = MISSIONS[cur];
-    var text = ms.title + ". " + ms.why + " Say this: " + fullLine(ms).replace(/[\[\]]/g, "") + ". Tip: " + ms.tip;
+  function speak(text) {
     try {
       stopSpeech();
       var u = new SpeechSynthesisUtterance(text);
@@ -624,10 +1033,23 @@ a.call:focus-visible { outline: 4px solid var(--fg); outline-offset: 3px; }
       window.speechSynthesis.speak(u);
     } catch (e) { say("Reading aloud does not work in this browser."); }
   }
+  function speakMission() {
+    var ms = MS(), words = fullLine(ms).replace(/[\[\]]/g, "");
+    var text = ms.title + ". " + ms.why + " ";
+    if (ms.kind === "do") {
+      text += "Do it on your phone. " + ms.steps.map(function (s, i) { return "Step " + (i + 1) + ". " + s; }).join(" ") +
+        " Stuck? Say this to Claude: " + words + ".";
+    } else if (ms.kind === "pics") {
+      text += PICS[ms.set].items.map(function (it) { return it.name + ": " + it.looks + ". " + it.does; }).join(" ");
+    } else {
+      text += "Say this: " + words + ".";
+    }
+    speak(text + " Tip: " + ms.tip);
+  }
 
   /* ---------- copy ---------- */
   function copyLine() {
-    var text = fullLine(MISSIONS[cur]);
+    var text = fullLine(MS());
     var btn = $("m-copy");
     function ok() { btn.textContent = "Copied"; say("Copied. Paste it into Claude."); setTimeout(function () { btn.textContent = "Copy the words"; }, 2000); }
     function fallback() {
@@ -658,7 +1080,8 @@ a.call:focus-visible { outline: 4px solid var(--fg); outline-offset: 3px; }
   }
   function signed() { return state.name ? "it's " + state.name : "it's your student"; }
   function progressLine() {
-    return doneCount() + " of " + MISSIONS.length + " missions done, " + state.points + " points";
+    var L = currentLevel();
+    return "Level " + L + ": " + doneIn(L) + " of " + list(L).length + " missions done, " + state.points + " points";
   }
   function setHelp(prefix, body, note) {
     $(prefix + "-help").setAttribute("href", smsHref(body));
@@ -674,10 +1097,10 @@ a.call:focus-visible { outline: 4px solid var(--fg); outline-offset: 3px; }
       " with your progress filled in. Say your question, then tap send.");
   }
   function setMissionHelp() {
-    var ms = MISSIONS[cur];
+    var ms = MS();
     if (!ms) return;
     setHelp("m",
-      "Hey Professor, " + signed() + ". I'm stuck on Mission " + (cur + 1) + ": " + ms.title +
+      "Hey Professor, " + signed() + ". I'm stuck on Level " + lvl + ", Mission " + (cur + 1) + ": " + ms.title +
       ". (" + progressLine() + ".) What is happening: ",
       "Opens a text to " + PROFESSOR.name + " at " + PROFESSOR.display +
       " with this mission filled in. Say what is wrong, then tap send.");
@@ -727,9 +1150,20 @@ a.call:focus-visible { outline: 4px solid var(--fg); outline-offset: 3px; }
     });
   });
   $("go-next").addEventListener("click", function () {
-    var ni = nextIndex();
-    if (ni === -1) { renderLevel(); show("level", "level-title"); } else { openMission(ni); }
+    var L = currentLevel(), ni = nextIn(L);
+    lvl = L;
+    if (ni === -1) { renderLevel(L); show("level", "level-title"); } else { openMission(ni); }
   });
+  $("go-guide").addEventListener("click", function () { openGuide("home"); });
+  $("g-guide").addEventListener("click", function () { openGuide("mission"); });
+  $("guide-back").addEventListener("click", function () {
+    if (guideFrom === "mission") { show("mission", "m-title"); }
+    else { renderHome(); show("home", "home-title"); }
+  });
+  $("g-start").addEventListener("click", startGame);
+  $("g-again").addEventListener("click", startGame);
+  $("g-next").addEventListener("click", nextQ);
+  $("g-say").addEventListener("click", function () { speak($("g-q").textContent); });
   $("m-recall-btn").addEventListener("click", function () {
     var a = $("m-recall-a"), open = a.hidden;
     a.hidden = !open;
@@ -740,15 +1174,23 @@ a.call:focus-visible { outline: 4px solid var(--fg); outline-offset: 3px; }
   $("m-copy").addEventListener("click", copyLine);
   $("m-done").addEventListener("click", complete);
   $("m-next").addEventListener("click", function () {
-    var ni = nextIndex();
-    if (ni === -1) { renderHome(); show("home", "home-title"); } else { openMission(ni); }
+    var ni = nextIn(lvl);
+    if (ni !== -1) { openMission(ni); }
+    else if (built(lvl + 1)) { renderLevel(lvl + 1); show("level", "level-title"); }
+    else { renderHome(); show("home", "home-title"); }
   });
-  $("c-plus").addEventListener("click", function () { if (state.count < 10) { state.count++; save(); renderCounter(); } });
-  $("c-minus").addEventListener("click", function () { if (state.count > 0) { state.count--; save(); renderCounter(); } });
+  $("c-plus").addEventListener("click", function () {
+    var ms = MS();
+    if (ms && ms.boss && countOf(ms) < ms.count.goal) { state.counts[ms.id] = countOf(ms) + 1; save(); renderCounter(); }
+  });
+  $("c-minus").addEventListener("click", function () {
+    var ms = MS();
+    if (ms && ms.boss && countOf(ms) > 0) { state.counts[ms.id] = countOf(ms) - 1; save(); renderCounter(); }
+  });
   $("reset").addEventListener("click", function () { $("reset-confirm").hidden = false; $("reset").hidden = true; $("reset-no").focus(); });
   $("reset-no").addEventListener("click", function () { $("reset-confirm").hidden = true; $("reset").hidden = false; $("reset").focus(); });
   $("reset-yes").addEventListener("click", function () {
-    state = { points: 0, done: {}, days: [], streak: 0, last: "", count: 0, name: state.name, askedName: state.askedName };
+    state = { points: 0, done: {}, days: [], streak: 0, last: "", counts: {}, name: state.name, askedName: state.askedName };
     save(); renderHome();
     $("reset-confirm").hidden = true; $("reset").hidden = false;
     say("Points erased. Fresh start.");
